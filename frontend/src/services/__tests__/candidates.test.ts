@@ -23,6 +23,7 @@ describe('updateCandidateStage', () => {
   it('sends correct body and resolves on success', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
+      headers: { get: () => 'application/json' } as unknown as Headers,
       json: async () => mockResponse,
     } as Response)
 
@@ -31,11 +32,13 @@ describe('updateCandidateStage', () => {
 
     const callArgs = mockFetch.mock.calls[0]
     expect(callArgs[0]).toBe('http://localhost:3010/candidates/1/stage')
-    expect(callArgs[1]).toEqual({
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ applicationId: 10, currentInterviewStep: 2 }),
-    })
+    expect(callArgs[1]).toEqual(
+      expect.objectContaining({
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationId: 10, currentInterviewStep: 2 }),
+      })
+    )
   })
 
   it('throws ApiError on non-2xx', async () => {
@@ -49,5 +52,30 @@ describe('updateCandidateStage', () => {
       status: 400,
       message: 'HTTP 400: Bad Request',
     })
+  })
+
+  it('merges custom headers without losing Content-Type', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => 'application/json' } as unknown as Headers,
+      json: async () => mockResponse,
+    } as Response)
+
+    await updateCandidateStage(1, { applicationId: 10, currentInterviewStep: 2 })
+
+    const callArgs = mockFetch.mock.calls[0]
+    const headers = (callArgs[1] as Record<string, unknown>).headers as Record<string, string>
+    expect(headers['Content-Type']).toBe('application/json')
+  })
+
+  it('resolves with undefined on empty non-JSON response', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      headers: { get: () => null } as unknown as Headers,
+      json: async () => { throw new SyntaxError('Unexpected end of JSON input') },
+    } as Response)
+
+    const result = await updateCandidateStage(1, { applicationId: 10, currentInterviewStep: 2 })
+    expect(result).toBeUndefined()
   })
 })

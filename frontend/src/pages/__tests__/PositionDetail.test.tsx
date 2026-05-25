@@ -39,8 +39,8 @@ describe('PositionDetail', () => {
 
   it('fetches both endpoints in parallel on mount', async () => {
     mockFetch
-      .mockResolvedValueOnce({ ok: true, json: async () => mockFlowResponse } as Response)
-      .mockResolvedValueOnce({ ok: true, json: async () => mockCandidatesResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, headers: { get: () => 'application/json' } as unknown as Headers, json: async () => mockFlowResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, headers: { get: () => 'application/json' } as unknown as Headers, json: async () => mockCandidatesResponse } as Response)
 
     renderPositionDetail()
 
@@ -73,8 +73,8 @@ describe('PositionDetail', () => {
 
   it('renders KanbanBoard with correct columns and candidates', async () => {
     mockFetch
-      .mockResolvedValueOnce({ ok: true, json: async () => mockFlowResponse } as Response)
-      .mockResolvedValueOnce({ ok: true, json: async () => mockCandidatesResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, headers: { get: () => 'application/json' } as unknown as Headers, json: async () => mockFlowResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, headers: { get: () => 'application/json' } as unknown as Headers, json: async () => mockCandidatesResponse } as Response)
 
     renderPositionDetail()
 

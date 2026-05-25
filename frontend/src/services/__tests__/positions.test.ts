@@ -22,6 +22,7 @@ describe('getInterviewFlow', () => {
   it('resolves with typed response on success', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
+      headers: { get: () => 'application/json' } as unknown as Headers,
       json: async () => mockResponse,
     } as Response)
 
@@ -68,6 +69,7 @@ describe('getPositionCandidates', () => {
   it('resolves with typed response on success', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
+      headers: { get: () => 'application/json' } as unknown as Headers,
       json: async () => mockResponse,
     } as Response)
 
