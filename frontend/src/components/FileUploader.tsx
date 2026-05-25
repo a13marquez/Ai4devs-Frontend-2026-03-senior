@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Button, InputGroup, FormControl, Spinner } from 'react-bootstrap';
+import { Button, InputGroup, FormControl, Spinner, Alert } from 'react-bootstrap';
+import { BASE_URL } from '../services/api';
 
 interface FileData {
   filePath: string;
@@ -16,40 +17,43 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onChange, onUpload }) => {
   const [fileName, setFileName] = useState('');
   const [fileData, setFileData] = useState<FileData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
       setFileName(selectedFile.name);
+      setError(null);
       onChange(selectedFile);
     }
   };
 
   const handleFileUpload = async () => {
-    if (file) {
-      setLoading(true);
-      const formData = new FormData();
-      formData.append('file', file);
+    if (!file) return;
 
-      try {
-        const res = await fetch('http://localhost:3010/upload', {
-          method: 'POST',
-          body: formData,
-        });
+    setLoading(true);
+    setError(null);
+    const formData = new FormData();
+    formData.append('file', file);
 
-        if (!res.ok) {
-          throw new Error('Error al subir archivo');
-        }
+    try {
+      const res = await fetch(`${BASE_URL}/upload`, {
+        method: 'POST',
+        body: formData,
+      });
 
-        const data: FileData = await res.json();
-        setFileData(data);
-        onUpload(data);
-      } catch (error) {
-        console.error('Error al subir archivo:', error);
-      } finally {
-        setLoading(false);
+      if (!res.ok) {
+        throw new Error('Error al subir archivo');
       }
+
+      const data: FileData = await res.json();
+      setFileData(data);
+      onUpload(data);
+    } catch {
+      setError('Error al subir archivo. Inténtalo de nuevo.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -76,6 +80,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onChange, onUpload }) => {
           Archivo subido con éxito
         </p>
       )}
+      {error && <Alert variant="danger" className="mt-2">{error}</Alert>}
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { Trash } from 'react-bootstrap-icons';
 import FileUploader from './FileUploader';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { BASE_URL } from '../services/api';
 
 interface Education {
   institution: string;
@@ -103,7 +104,7 @@ const AddCandidateForm: React.FC = () => {
                 }))
             };
 
-            const res = await fetch('http://localhost:3010/candidates', {
+            const res = await fetch(`${BASE_URL}/candidates`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -115,8 +116,16 @@ const AddCandidateForm: React.FC = () => {
                 setSuccessMessage('Candidato añadido con éxito');
                 setError('');
             } else if (res.status === 400) {
-                const errorData = await res.json();
-                throw new Error('Datos inválidos: ' + errorData.message);
+                let message = 'Datos inválidos';
+                try {
+                    const errorData = await res.json();
+                    if (errorData && typeof errorData.message === 'string') {
+                        message = 'Datos inválidos: ' + errorData.message;
+                    }
+                } catch {
+                    // ignore JSON parse errors
+                }
+                throw new Error(message);
             } else if (res.status === 500) {
                 throw new Error('Error interno del servidor');
             } else {
