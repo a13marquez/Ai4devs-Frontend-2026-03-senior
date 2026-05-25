@@ -1,12 +1,38 @@
 import React, { useState } from 'react';
-import { Form, Button, Alert, InputGroup, FormControl, Card, Container, Row, Col } from 'react-bootstrap';
+import { Form, Button, Alert, FormControl, Card, Container, Row, Col } from 'react-bootstrap';
 import { Trash } from 'react-bootstrap-icons';
 import FileUploader from './FileUploader';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-const AddCandidateForm = () => {
-    const [candidate, setCandidate] = useState({
+interface Education {
+  institution: string;
+  title: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}
+
+interface WorkExperience {
+  company: string;
+  position: string;
+  description: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}
+
+interface CandidateFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  educations: Education[];
+  workExperiences: WorkExperience[];
+  cv: { filePath: string; fileType: string } | null;
+}
+
+const AddCandidateForm: React.FC = () => {
+    const [candidate, setCandidate] = useState<CandidateFormData>({
         firstName: '',
         lastName: '',
         email: '',
@@ -19,66 +45,70 @@ const AddCandidateForm = () => {
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
 
-    const handleInputChange = (e, index, section) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, index: number, section: 'educations' | 'workExperiences') => {
         const updatedSection = [...candidate[section]];
         if (updatedSection[index]) {
-            updatedSection[index][e.target.name] = e.target.value;
+            (updatedSection[index] as unknown as Record<string, string>)[e.target.name] = e.target.value;
             setCandidate({ ...candidate, [section]: updatedSection });
         }
     };
 
-    const handleDateChange = (date, index, section, field) => {
+    const handleDateChange = (date: Date | null, index: number, section: 'educations' | 'workExperiences', field: string) => {
         const updatedSection = [...candidate[section]];
         if (updatedSection[index]) {
-            updatedSection[index][field] = date;
+            (updatedSection[index] as unknown as Record<string, Date | null>)[field] = date;
             setCandidate({ ...candidate, [section]: updatedSection });
         }
     };
 
-    const handleAddSection = (section) => {
-        const newSection = section === 'educations' ? { institution: '', title: '', startDate: '', endDate: '' } : { company: '', position: '', description: '', startDate: '', endDate: '' };
-        setCandidate({ ...candidate, [section]: [...candidate[section], newSection] });
+    const handleAddSection = (section: 'educations' | 'workExperiences') => {
+        if (section === 'educations') {
+            const newEducation: Education = { institution: '', title: '', startDate: null, endDate: null };
+            setCandidate({ ...candidate, educations: [...candidate.educations, newEducation] });
+        } else {
+            const newWork: WorkExperience = { company: '', position: '', description: '', startDate: null, endDate: null };
+            setCandidate({ ...candidate, workExperiences: [...candidate.workExperiences, newWork] });
+        }
     };
 
-    const handleRemoveSection = (index, section) => {
+    const handleRemoveSection = (index: number, section: 'educations' | 'workExperiences') => {
         const updatedSection = [...candidate[section]];
         updatedSection.splice(index, 1);
         setCandidate({ ...candidate, [section]: updatedSection });
     };
 
-    const handleCVUpload = (fileData) => {
+    const handleCVUpload = (fileData: { filePath: string; fileType: string }) => {
         setCandidate({ ...candidate, cv: fileData });
     };
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const candidateData = {
-                ...candidate,
-                cv: candidate.cv ? {
-                    filePath: candidate.cv.filePath,
-                    fileType: candidate.cv.fileType
-                } : null
+            const payload = {
+                firstName: candidate.firstName,
+                lastName: candidate.lastName,
+                email: candidate.email,
+                phone: candidate.phone,
+                address: candidate.address,
+                cv: candidate.cv ? { filePath: candidate.cv.filePath, fileType: candidate.cv.fileType } : null,
+                educations: candidate.educations.map(education => ({
+                    ...education,
+                    startDate: education.startDate ? education.startDate.toISOString().slice(0, 10) : '',
+                    endDate: education.endDate ? education.endDate.toISOString().slice(0, 10) : ''
+                })),
+                workExperiences: candidate.workExperiences.map(experience => ({
+                    ...experience,
+                    startDate: experience.startDate ? experience.startDate.toISOString().slice(0, 10) : '',
+                    endDate: experience.endDate ? experience.endDate.toISOString().slice(0, 10) : ''
+                }))
             };
-
-            // Format date fields to YYYY-MM-DD before sending to the endpoint
-            candidateData.educations = candidateData.educations.map(education => ({
-                ...education,
-                startDate: education.startDate ? education.startDate.toISOString().slice(0, 10) : '',
-                endDate: education.endDate ? education.endDate.toISOString().slice(0, 10) : ''
-            }));
-            candidateData.workExperiences = candidateData.workExperiences.map(experience => ({
-                ...experience,
-                startDate: experience.startDate ? experience.startDate.toISOString().slice(0, 10) : '',
-                endDate: experience.endDate ? experience.endDate.toISOString().slice(0, 10) : ''
-            }));
 
             const res = await fetch('http://localhost:3010/candidates', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(candidateData)
+                body: JSON.stringify(payload)
             });
 
             if (res.status === 201) {
@@ -93,7 +123,7 @@ const AddCandidateForm = () => {
                 throw new Error('Error al enviar datos del candidato');
             }
         } catch (error) {
-            setError('Error al añadir candidato: ' + error.message);
+            setError('Error al añadir candidato: ' + (error as Error).message);
             setSuccessMessage('');
         }
     };
@@ -111,7 +141,7 @@ const AddCandidateForm = () => {
                                     type="text"
                                     name="firstName"
                                     required
-                                    onChange={(e) => setCandidate({ ...candidate, firstName: e.target.value })}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCandidate({ ...candidate, firstName: e.target.value })}
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
@@ -121,7 +151,7 @@ const AddCandidateForm = () => {
                                     type="text"
                                     name="lastName"
                                     required
-                                    onChange={(e) => setCandidate({ ...candidate, lastName: e.target.value })}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCandidate({ ...candidate, lastName: e.target.value })}
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
@@ -131,7 +161,7 @@ const AddCandidateForm = () => {
                                     type="email"
                                     name="email"
                                     required
-                                    onChange={(e) => setCandidate({ ...candidate, email: e.target.value })}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCandidate({ ...candidate, email: e.target.value })}
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
@@ -140,7 +170,7 @@ const AddCandidateForm = () => {
                                 <Form.Control
                                     type="tel"
                                     name="phone"
-                                    onChange={(e) => setCandidate({ ...candidate, phone: e.target.value })}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCandidate({ ...candidate, phone: e.target.value })}
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
@@ -149,7 +179,7 @@ const AddCandidateForm = () => {
                                 <Form.Control
                                     type="text"
                                     name="address"
-                                    onChange={(e) => setCandidate({ ...candidate, address: e.target.value })}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCandidate({ ...candidate, address: e.target.value })}
                                     className="form-control shadow-sm"
                                 />
                             </Form.Group>
@@ -158,9 +188,8 @@ const AddCandidateForm = () => {
                             <Form.Group controlId="cv">
                                 <Form.Label>CV</Form.Label>
                                 <FileUploader
-                                    onChange={handleCVUpload}
+                                    onChange={(file: File) => handleCVUpload({ filePath: file.name, fileType: file.type })}
                                     onUpload={handleCVUpload}
-                                    className="shadow-sm"
                                 />
                             </Form.Group>
                             <Row className="mt-4">
@@ -174,7 +203,7 @@ const AddCandidateForm = () => {
                                                 placeholder="Institución"
                                                 name="institution"
                                                 value={education.institution}
-                                                onChange={(e) => handleInputChange(e, index, 'educations')}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange(e, index, 'educations')}
                                                 className="form-control shadow-sm"
                                             />
                                         </Col>
@@ -185,7 +214,7 @@ const AddCandidateForm = () => {
                                                 placeholder="Título"
                                                 name="title"
                                                 value={education.title}
-                                                onChange={(e) => handleInputChange(e, index, 'educations')}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange(e, index, 'educations')}
                                                 className="form-control shadow-sm"
                                             />
                                         </Col>
@@ -194,7 +223,7 @@ const AddCandidateForm = () => {
                                         <Col md={6}>
                                             <DatePicker
                                                 selected={education.startDate}
-                                                onChange={(date) => handleDateChange(date, index, 'educations', 'startDate')}
+                                                onChange={(date: Date | null) => handleDateChange(date, index, 'educations', 'startDate')}
                                                 dateFormat="yyyy-MM-dd"
                                                 placeholderText="Fecha de Inicio"
                                                 className="form-control shadow-sm"
@@ -203,7 +232,7 @@ const AddCandidateForm = () => {
                                         <Col md={6}>
                                             <DatePicker
                                                 selected={education.endDate}
-                                                onChange={(date) => handleDateChange(date, index, 'educations', 'endDate')}
+                                                onChange={(date: Date | null) => handleDateChange(date, index, 'educations', 'endDate')}
                                                 dateFormat="yyyy-MM-dd"
                                                 placeholderText="Fecha de Fin"
                                                 className="form-control shadow-sm"
@@ -226,7 +255,7 @@ const AddCandidateForm = () => {
                                                 placeholder="Empresa"
                                                 name="company"
                                                 value={experience.company}
-                                                onChange={(e) => handleInputChange(e, index, 'workExperiences')}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange(e, index, 'workExperiences')}
                                                 className="form-control shadow-sm"
                                             />
                                         </Col>
@@ -237,7 +266,7 @@ const AddCandidateForm = () => {
                                                 placeholder="Puesto"
                                                 name="position"
                                                 value={experience.position}
-                                                onChange={(e) => handleInputChange(e, index, 'workExperiences')}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange(e, index, 'workExperiences')}
                                                 className="form-control shadow-sm"
                                             />
                                         </Col>
@@ -246,7 +275,7 @@ const AddCandidateForm = () => {
                                         <Col md={6}>
                                             <DatePicker
                                                 selected={experience.startDate}
-                                                onChange={(date) => handleDateChange(date, index, 'workExperiences', 'startDate')}
+                                                onChange={(date: Date | null) => handleDateChange(date, index, 'workExperiences', 'startDate')}
                                                 dateFormat="yyyy-MM-dd"
                                                 placeholderText="Fecha de Inicio"
                                                 className="form-control shadow-sm"
@@ -255,7 +284,7 @@ const AddCandidateForm = () => {
                                         <Col md={6}>
                                             <DatePicker
                                                 selected={experience.endDate}
-                                                onChange={(date) => handleDateChange(date, index, 'workExperiences', 'endDate')}
+                                                onChange={(date: Date | null) => handleDateChange(date, index, 'workExperiences', 'endDate')}
                                                 dateFormat="yyyy-MM-dd"
                                                 placeholderText="Fecha de Fin"
                                                 className="form-control shadow-sm"

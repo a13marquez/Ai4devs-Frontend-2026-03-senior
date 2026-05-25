@@ -1,12 +1,12 @@
 import React from 'react';
 import { Button, Card, Container, Row, Col } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import logo from '../assets/lti-logo.png'; // Ruta actualizada para importar desde src/assets
+import logo from '../assets/lti-logo.png';
 
-const RecruiterDashboard = () => {
+const RecruiterDashboard: React.FC = () => {
     return (
         <Container className="mt-5">
-            <div className="text-center"> {/* Contenedor para el logo */}
+            <div className="text-center">
                 <img src={logo} alt="LTI Logo" style={{ width: '150px' }} />
             </div>
             <h1 className="mb-4 text-center">Dashboard del Reclutador</h1>

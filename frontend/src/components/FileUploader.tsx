@@ -1,16 +1,29 @@
 import React, { useState } from 'react';
 import { Button, InputGroup, FormControl, Spinner } from 'react-bootstrap';
 
-const FileUploader = ({ onChange, onUpload }) => {
-  const [file, setFile] = useState(null);
+interface FileData {
+  filePath: string;
+  fileType: string;
+}
+
+interface FileUploaderProps {
+  onChange: (file: File) => void;
+  onUpload: (fileData: FileData) => void;
+}
+
+const FileUploader: React.FC<FileUploaderProps> = ({ onChange, onUpload }) => {
+  const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState('');
-  const [fileData, setFileData] = useState(null);
+  const [fileData, setFileData] = useState<FileData | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleFileChange = (event) => {
-    setFile(event.target.files[0]);
-    setFileName(event.target.files[0].name);
-    onChange(event.target.files[0]);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+      setFileName(selectedFile.name);
+      onChange(selectedFile);
+    }
   };
 
   const handleFileUpload = async () => {
@@ -29,13 +42,13 @@ const FileUploader = ({ onChange, onUpload }) => {
           throw new Error('Error al subir archivo');
         }
 
-        const fileData = await res.json();
-        setFileData(fileData);
-        onUpload(fileData);
+        const data: FileData = await res.json();
+        setFileData(data);
+        onUpload(data);
       } catch (error) {
         console.error('Error al subir archivo:', error);
       } finally {
-        setLoading(false); // Asegura que loading se establezca a false después de la operación
+        setLoading(false);
       }
     }
   };
