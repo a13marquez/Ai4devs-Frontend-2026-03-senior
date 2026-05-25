@@ -2,8 +2,30 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Spinner, Alert, Button } from 'react-bootstrap'
 import KanbanBoard from '../components/KanbanBoard'
-import { getInterviewFlow, getPositionCandidates } from '../services/positions'
-import { InterviewFlowResponse, PositionCandidate } from '../types/api'
+import { BASE_URL } from '../services/api'
+
+interface InterviewFlowResponse {
+  positionName: string
+  interviewFlow: {
+    id: number
+    description: string | null
+    interviewSteps: Array<{
+      id: number
+      interviewFlowId: number
+      interviewTypeId: number
+      name: string
+      orderIndex: number
+    }>
+  }
+}
+
+interface PositionCandidate {
+  fullName: string
+  currentInterviewStep: string
+  averageScore: number
+  id: number
+  applicationId: number
+}
 
 const PositionDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
@@ -25,10 +47,20 @@ const PositionDetail: React.FC = () => {
     setError(null)
 
     try {
-      const [flow, candidatesData] = await Promise.all([
-        getInterviewFlow(positionId),
-        getPositionCandidates(positionId),
+      const [flowRes, candidatesRes] = await Promise.all([
+        fetch(`${BASE_URL}/position/${positionId}/interviewflow`),
+        fetch(`${BASE_URL}/position/${positionId}/candidates`),
       ])
+
+      if (!flowRes.ok) {
+        throw new Error(`HTTP ${flowRes.status}: ${flowRes.statusText}`)
+      }
+      if (!candidatesRes.ok) {
+        throw new Error(`HTTP ${candidatesRes.status}: ${candidatesRes.statusText}`)
+      }
+
+      const flow: InterviewFlowResponse = await flowRes.json()
+      const candidatesData: PositionCandidate[] = await candidatesRes.json()
       setFlowData(flow)
       setCandidates(candidatesData)
     } catch {

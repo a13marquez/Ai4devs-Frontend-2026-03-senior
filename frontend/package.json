@@ -52,7 +52,8 @@
   "devDependencies": {
     "@types/react-datepicker": "^6.2.0",
     "identity-obj-proxy": "^3.0.0",
-    "jest-environment-jsdom": "^30.4.1",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
     "ts-jest": "^29.4.11",
     "whatwg-fetch": "^3.6.20"
   }

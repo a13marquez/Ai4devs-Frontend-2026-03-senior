@@ -1,5 +1,6 @@
 import { getInterviewFlow, getPositionCandidates } from '../positions'
 import { InterviewFlowResponse, PositionCandidate } from '../../types/api'
+import { BASE_URL } from '../api'
 
 const mockFetch = jest.spyOn(global, 'fetch')
 
@@ -29,8 +30,8 @@ describe('getInterviewFlow', () => {
     const result = await getInterviewFlow(1)
     expect(result).toEqual(mockResponse)
     expect(mockFetch).toHaveBeenCalledWith(
-      'http://localhost:3010/position/1/interviewflow',
-      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
+      `${BASE_URL}/position/1/interviewflow`,
+      expect.objectContaining({ headers: expect.any(Headers) })
     )
   })
 

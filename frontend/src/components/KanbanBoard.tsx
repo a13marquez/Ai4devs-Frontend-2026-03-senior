@@ -47,16 +47,8 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ steps, candidates, onStageUpd
     <>
       {error && <Alert variant="danger" dismissible onClose={() => setError(null)}>{error}</Alert>}
       <DndContext onDragEnd={handleDragEnd}>
-        <div
-          className="kanban-board"
-          style={{
-            containerType: 'inline-size',
-            display: 'flex',
-            gap: '1rem',
-            overflowX: 'auto',
-          }}
-        >
-          {steps
+        <div className="kanban-board">
+          {[...steps]
             .sort((a, b) => a.orderIndex - b.orderIndex)
             .map(step => (
               <KanbanColumn key={step.id} id={step.id} title={step.name}>
@@ -74,13 +66,6 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ steps, candidates, onStageUpd
             ))}
         </div>
       </DndContext>
-      <style>{`
-        @container (max-width: 767px) {
-          .kanban-board {
-            flex-direction: column;
-          }
-        }
-      `}</style>
     </>
   )
 }

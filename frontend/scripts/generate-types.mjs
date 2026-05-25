@@ -22,7 +22,7 @@ function parseModel(modelBlock) {
   const nameMatch = modelBlock.match(/model (\w+) {/)
   if (!nameMatch) return null
   const name = nameMatch[1]
-  const fieldLines = modelBlock.split('\n').filter(line => line.trim() && /^\s+\w+/.test(line) && !line.includes('@relation') && !line.includes('@id') && !line.trim().startsWith('@@'))
+  const fieldLines = modelBlock.split('\n').filter(line => line.trim() && /^\s+\w+/.test(line) && !line.includes('@relation') && !line.trim().startsWith('@@'))
 
   const fields = []
   for (const line of fieldLines) {

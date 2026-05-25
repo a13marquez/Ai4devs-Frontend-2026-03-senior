@@ -67,10 +67,12 @@ import '@testing-library/jest-dom'
 ### Commit 2 — Environment variables
 
 **Files to create:**
-- `frontend/.env`
-```
+- `frontend/.env.example`
+```text
 REACT_APP_API_BASE_URL=http://localhost:3010
 ```
+
+> Note: `frontend/.env` is gitignored. Copy `.env.example` to `.env` locally or export the env var before starting the dev server.
 
 ### Commit 3 — Type generation script
 
@@ -140,7 +142,7 @@ interface WorkExperience {
 ### Commit 6 — Fetch wrapper and API services
 
 **File structure:**
-```
+```text
 src/services/
   api.ts           → generic fetch wrapper
   positions.ts     → position-related endpoints
@@ -248,7 +250,7 @@ export interface StageUpdateResponse {
 - `src/components/CandidateCard.tsx` — draggable card (uses `useDraggable`)
 
 **`PositionDetail.tsx`:**
-```
+```text
 1. Receives positionId from URL params
 2. Calls getInterviewFlow(positionId) and getPositionCandidates(positionId) in parallel
 3. Maps candidates to their InterviewStep column (match by currentInterviewStep name)
@@ -275,7 +277,7 @@ export interface StageUpdateResponse {
 - Shows `fullName` and `averageScore` (rendered as stars/hearts if > 0, or "--" if 0)
 - `shadow-sm`, `border`, `p-2` styling
 
-**Responsive layout CSS** (in `KanbanBoard.module.css` or inline via react-bootstrap utilities):
+**Responsive layout CSS** (add responsive layout CSS to `index.css` or use react-bootstrap utilities):
 ```css
 .kanban-board {
   container-type: inline-size;
@@ -325,18 +327,18 @@ export interface StageUpdateResponse {
 ## Architecture Rules
 
 - All new components are `.tsx` with explicit prop interfaces
-- All new components are function components with named exports
+- All new components are function components with default exports
 - Style with react-bootstrap components + Bootstrap utility classes
 - For responsive layout (kanban column stacking), use CSS container queries via a CSS module or inline styles
 - Never import from `backend/` directly
-- All API calls go through the `services/` layer, never inline `fetch()`
+- Frontend code under `frontend/src/**/*.{js,jsx,ts,tsx}` should use inline `fetch()` with manual status checks and not use React Query/SWR, while backend/shared code may continue to use `services/`
 - Tests mock at the `fetch` level, never at the component level for network calls
 
 ## Files to verify before PR:
 
 - [ ] `frontend/jest.config.js` exists
 - [ ] `frontend/src/setupTests.ts` exists
-- [ ] `frontend/.env` exists
+- [ ] `frontend/.env.example` exists
 - [ ] `frontend/scripts/generate-types.mjs` exists
 - [ ] `npm run generate-types` runs without error
 - [ ] `frontend/src/services/candidateService.js` is deleted

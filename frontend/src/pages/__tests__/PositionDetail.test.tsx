@@ -2,11 +2,33 @@ import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import PositionDetail from '../PositionDetail'
-import { InterviewFlowResponse, PositionCandidate } from '../../types/api'
 
 const mockFetch = jest.spyOn(global, 'fetch')
 
-const mockFlowResponse: InterviewFlowResponse = {
+interface LocalInterviewFlowResponse {
+  positionName: string
+  interviewFlow: {
+    id: number
+    description: string
+    interviewSteps: Array<{
+      id: number
+      interviewFlowId: number
+      interviewTypeId: number
+      name: string
+      orderIndex: number
+    }>
+  }
+}
+
+interface LocalPositionCandidate {
+  fullName: string
+  currentInterviewStep: string
+  averageScore: number
+  id: number
+  applicationId: number
+}
+
+const mockFlowResponse: LocalInterviewFlowResponse = {
   positionName: 'Senior Engineer',
   interviewFlow: {
     id: 1,
@@ -18,7 +40,7 @@ const mockFlowResponse: InterviewFlowResponse = {
   },
 }
 
-const mockCandidatesResponse: PositionCandidate[] = [
+const mockCandidatesResponse: LocalPositionCandidate[] = [
   { fullName: 'Alice', currentInterviewStep: 'Initial Screening', averageScore: 90, id: 1, applicationId: 10 },
   { fullName: 'Bob', currentInterviewStep: 'Technical Interview', averageScore: 80, id: 2, applicationId: 11 },
 ]

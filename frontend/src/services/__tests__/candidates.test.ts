@@ -35,7 +35,7 @@ describe('updateCandidateStage', () => {
     expect(callArgs[1]).toEqual(
       expect.objectContaining({
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: expect.any(Headers),
         body: JSON.stringify({ applicationId: 10, currentInterviewStep: 2 }),
       })
     )
@@ -64,8 +64,8 @@ describe('updateCandidateStage', () => {
     await updateCandidateStage(1, { applicationId: 10, currentInterviewStep: 2 })
 
     const callArgs = mockFetch.mock.calls[0]
-    const headers = (callArgs[1] as Record<string, unknown>).headers as Record<string, string>
-    expect(headers['Content-Type']).toBe('application/json')
+    const headers = (callArgs[1] as Record<string, unknown>).headers as Headers
+    expect(headers.get('Content-Type')).toBe('application/json')
   })
 
   it('resolves with undefined on empty non-JSON response', async () => {
@@ -73,7 +73,7 @@ describe('updateCandidateStage', () => {
       ok: true,
       headers: { get: () => null } as unknown as Headers,
       json: async () => { throw new SyntaxError('Unexpected end of JSON input') },
-    } as Response)
+    } as unknown as Response)
 
     const result = await updateCandidateStage(1, { applicationId: 10, currentInterviewStep: 2 })
     expect(result).toBeUndefined()

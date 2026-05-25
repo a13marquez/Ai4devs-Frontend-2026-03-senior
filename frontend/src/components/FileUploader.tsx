@@ -19,18 +19,19 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onChange, onUpload }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
       setFileName(selectedFile.name);
       setError(null);
+      setFileData(null);
       onChange(selectedFile);
     }
   };
 
   const handleFileUpload = async () => {
-    if (!file) return;
+    if (loading || !file) return;
 
     setLoading(true);
     setError(null);
@@ -66,7 +67,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onChange, onUpload }) => {
           aria-label="File"
           aria-describedby="basic-addon2"
         />
-        <Button variant="outline-secondary" onClick={handleFileUpload}>
+        <Button variant="outline-secondary" onClick={handleFileUpload} disabled={loading || !file}>
           {loading ? (
             <Spinner animation="border" role="status" size="sm" />
           ) : (

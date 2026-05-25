@@ -16,20 +16,13 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ id, title, children }) => {
   return (
     <div
       ref={setNodeRef}
-      style={{
-        flex: '1 1 0',
-        minWidth: '250px',
-        backgroundColor: isOver ? '#e9ecef' : '#f8f9fa',
-        borderRadius: '8px',
-        padding: '1rem',
-        transition: 'background-color 0.2s',
-      }}
+      className={`kanban-column ${isOver ? 'kanban-column--over' : ''}`}
     >
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h6 className="mb-0">{title}</h6>
         <Badge bg="secondary">{childCount}</Badge>
       </div>
-      <div style={{ minHeight: '100px' }}>
+      <div className="kanban-column-content">
         {children}
       </div>
     </div>

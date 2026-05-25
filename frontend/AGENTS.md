@@ -6,7 +6,7 @@ This guide covers only the `frontend/` directory. The monorepo root contains a `
 
 ## Frontend Structure
 
-```
+```text
 frontend/
   public/              # Static assets (index.html, favicon, manifest)
   src/
@@ -87,7 +87,6 @@ Service layer note: `candidateService.js` uses `axios` but is not imported anywh
 
 **State management:**
 - Local `useState` only. No Redux, Zustand, or Context API.
-- Plan migration to a state management solution if complexity grows.
 
 **Data fetching:**
 - Inline `fetch()` calls with manual error handling (status code checks)

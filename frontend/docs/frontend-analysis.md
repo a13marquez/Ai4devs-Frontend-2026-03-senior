@@ -4,7 +4,7 @@
 
 Single-page React 18 app bootstrapped with Create React App. Located at `frontend/`.
 
-```
+```text
 frontend/
 ├── public/              # index.html, favicon, manifest
 ├── src/

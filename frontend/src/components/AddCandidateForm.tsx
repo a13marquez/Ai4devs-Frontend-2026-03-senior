@@ -82,6 +82,14 @@ const AddCandidateForm: React.FC = () => {
         setCandidate({ ...candidate, cv: fileData });
     };
 
+    const formatLocalDate = (date: Date | null): string => {
+        if (!date) return '';
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
@@ -94,13 +102,13 @@ const AddCandidateForm: React.FC = () => {
                 cv: candidate.cv ? { filePath: candidate.cv.filePath, fileType: candidate.cv.fileType } : null,
                 educations: candidate.educations.map(education => ({
                     ...education,
-                    startDate: education.startDate ? education.startDate.toISOString().slice(0, 10) : '',
-                    endDate: education.endDate ? education.endDate.toISOString().slice(0, 10) : ''
+                    startDate: formatLocalDate(education.startDate),
+                    endDate: formatLocalDate(education.endDate)
                 })),
                 workExperiences: candidate.workExperiences.map(experience => ({
                     ...experience,
-                    startDate: experience.startDate ? experience.startDate.toISOString().slice(0, 10) : '',
-                    endDate: experience.endDate ? experience.endDate.toISOString().slice(0, 10) : ''
+                    startDate: formatLocalDate(experience.startDate),
+                    endDate: formatLocalDate(experience.endDate)
                 }))
             };
 

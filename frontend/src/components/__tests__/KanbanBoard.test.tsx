@@ -35,9 +35,7 @@ describe('KanbanBoard', () => {
 
     const badges = screen.getAllByText(/^\d+$/)
     const badgeTexts = badges.map(b => b.textContent)
-    expect(badgeTexts).toContain('1')
-    expect(badgeTexts).toContain('2')
-    expect(badgeTexts).toContain('1')
+    expect(badgeTexts).toEqual(['1', '2', '1'])
   })
 
   it('renders with empty candidates', () => {

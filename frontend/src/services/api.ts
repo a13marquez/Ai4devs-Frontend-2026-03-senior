@@ -11,14 +11,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
 
+  const headers = new Headers(options.headers)
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
       ...options,
       signal: options.signal || controller.signal,
-      headers: {
-        ...(options.headers || {}),
-        'Content-Type': 'application/json',
-      },
+      headers,
     })
 
     if (!res.ok) {
