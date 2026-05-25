@@ -3,25 +3,41 @@ export interface ApiError {
   message: string
 }
 
-const BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3010'
+export const BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3010'
+
+const DEFAULT_TIMEOUT_MS = 10000
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    ...options,
-  })
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
 
-  if (!res.ok) {
-    const error: ApiError = {
-      status: res.status,
-      message: `HTTP ${res.status}: ${res.statusText}`,
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      ...options,
+      signal: options.signal || controller.signal,
+      headers: {
+        ...(options.headers || {}),
+        'Content-Type': 'application/json',
+      },
+    })
+
+    if (!res.ok) {
+      const error: ApiError = {
+        status: res.status,
+        message: `HTTP ${res.status}: ${res.statusText}`,
+      }
+      throw error
     }
-    throw error
-  }
 
-  return res.json()
+    const contentType = res.headers?.get('content-type')
+    if (!contentType || !contentType.includes('application/json')) {
+      return undefined as unknown as T
+    }
+
+    return res.json()
+  } finally {
+    clearTimeout(timeoutId)
+  }
 }
 
 export async function get<T>(path: string): Promise<T> {

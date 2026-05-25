@@ -26,9 +26,10 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ steps, candidates, onStageUpd
     if (!activeData) return
 
     const overId = over.id as string
-    const targetStepId = parseInt(overId.replace('column-', ''), 10)
+    if (!overId.startsWith('column-')) return
 
-    if (targetStepId === activeData.stepId) return
+    const targetStepId = parseInt(overId.replace('column-', ''), 10)
+    if (isNaN(targetStepId) || targetStepId === activeData.stepId) return
 
     try {
       await updateCandidateStage(activeData.candidateId, {
